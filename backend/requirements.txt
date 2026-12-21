@@ -1,0 +1,14 @@
+Flask==3.0.3
+flask-cors==4.0.1
+Flask-Limiter==3.8.0
+web3==7.4.0
+requests==2.32.3
+python-dotenv==1.0.1
+PyJWT==2.9.0
+bcrypt==4.2.0
+cryptography==43.0.1
+pytest==8.3.3
+responses==0.25.3
+
+reportlab>=4.2,<5
+qrcode[pil]>=7.4,<9

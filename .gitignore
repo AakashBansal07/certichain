@@ -1,0 +1,12 @@
+node_modules/
+artifacts/
+cache/
+coverage/
+coverage.json
+.env
+backend/data/
+backend/contract/
+__pycache__/
+*.pyc
+.pytest_cache/
+/demo-certificates/

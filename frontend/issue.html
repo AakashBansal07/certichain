@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CertiChain: university sign in</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27none%27 stroke=%27%231d6b50%27 stroke-width=%273%27/%3E%3Cpath d=%27M10 17l4 4 8-9%27 fill=%27none%27 stroke=%27%231d6b50%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/upgrade.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="mark" href="/">CertiChain</a>
+    <nav aria-label="Main">
+      <a href="/">Check a certificate</a>
+      <a href="/issue.html" aria-current="page">University sign in</a>
+      <a href="/portal.html?role=university">Dashboard</a>
+      <a href="/portal.html?role=student">Student</a>
+      <a href="/portal.html?role=admin">Admin</a>
+      <a href="/portal.html?role=explorer">Explorer</a>
+    </nav>
+  </header>
+
+  <main class="desk narrow">
+    <!-- Signed out -->
+    <section id="view-login" class="hidden">
+      <div class="intro">
+        <h1>Registrar sign in</h1>
+        <p class="lede">For universities approved by the registry administrator. Signing in lets you record and withdraw certificates under your institution's name.</p>
+      </div>
+      <form class="panel" id="login-form" novalidate>
+        <h2>Sign in</h2>
+        <label class="field"><span>Email</span><input type="email" id="email" autocomplete="username" required></label>
+        <label class="field"><span>Password</span><input type="password" id="password" autocomplete="current-password" required></label>
+        <p class="err" id="login-err" role="alert"></p>
+        <div class="form-actions"><button class="btn" type="submit" id="login-btn">Sign in</button></div>
+      </form>
+    </section>
+
+    <!-- Signed in -->
+    <section id="view-console" class="hidden">
+      <div class="who">
+        <div>
+          <h1 id="uni-name"></h1>
+          <p class="muted">Signing wallet <span class="mono" id="uni-addr"></span></p>
+        </div>
+        <button class="btn quiet" type="button" id="logout">Sign out</button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Console">
+        <button role="tab" id="tab-issue" aria-controls="pane-issue" aria-selected="true">New certificate</button>
+        <button role="tab" id="tab-list" aria-controls="pane-list" aria-selected="false" tabindex="-1">Issued certificates</button>
+      </div>
+
+      <section id="pane-issue" role="tabpanel" aria-labelledby="tab-issue">
+        <form class="panel" id="issue-form" novalidate>
+          <h2>Record a certificate</h2>
+          <p class="muted">The PDF is fingerprinted, stored, and its fingerprint is written to the registry under your name. This cannot be edited afterwards, only revoked.</p>
+
+          <label class="field"><span>Student's full name</span><input type="text" id="studentName" maxlength="120" required autocomplete="off"></label>
+        <label class="field"><span>Student portal email (optional)</span><input type="email" id="studentEmail"></label>
+          <div class="row">
+            <label class="field"><span>Degree or certificate</span><input type="text" id="degree" maxlength="120" required autocomplete="off"></label>
+            <label class="field"><span>Year</span><input type="number" id="year" min="1950" required inputmode="numeric"></label>
+          </div>
+
+          <div class="field">
+            <span>Certificate PDF</span>
+            <label class="tray compact" id="issue-tray" for="issue-file" tabindex="0" role="button">
+              <span class="tray-title" id="issue-tray-title">Drop the PDF here</span>
+              <span class="tray-hint" id="issue-tray-hint">or <u>choose a file</u>. Up to 10 MB.</span>
+              <input id="issue-file" class="sr" type="file" accept="application/pdf,.pdf" tabindex="-1">
+            </label>
+          </div>
+
+          <p class="err" id="issue-err" role="alert"></p>
+          <div class="form-actions">
+            <button class="btn" type="submit" id="issue-btn">Sign and record</button>
+            <span class="muted" id="privacy-line"></span>
+          </div>
+
+          <ol class="steps hidden" id="issue-steps" aria-live="polite">
+            <li data-state="idle"><span class="dot" aria-hidden="true"></span><div><b>Fingerprint the file</b></div></li>
+            <li data-state="idle"><span class="dot" aria-hidden="true"></span><div><b>Store it and sign the transaction</b><span class="desc">This usually takes 10 to 30 seconds. Keep this page open.</span></div></li>
+            <li data-state="idle"><span class="dot" aria-hidden="true"></span><div><b>Recorded on the registry</b></div></li>
+          </ol>
+        </form>
+        <div id="receipt" aria-live="polite"></div>
+      </section>
+
+      <section id="pane-list" role="tabpanel" aria-labelledby="tab-list" class="hidden">
+        <div id="list-body"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="revoke-dialog" aria-labelledby="revoke-title">
+    <form method="dialog" id="revoke-form">
+      <h2 id="revoke-title">Revoke this certificate?</h2>
+      <p id="revoke-what"></p>
+      <p class="muted">Anyone who checks the file will see it as revoked. The record stays on the registry and the same file can never be issued again.</p>
+      <label class="field"><span>Type the last 6 characters of the fingerprint to confirm</span>
+        <input type="text" id="revoke-confirm" autocomplete="off" spellcheck="false"></label>
+      <p class="err" id="revoke-err" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn danger" type="submit" id="revoke-go" disabled>Revoke certificate</button>
+        <button class="btn quiet" type="button" id="revoke-cancel">Keep it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="foot"><span>Sessions end after 30 minutes or when you close this tab.</span></footer>
+  <script type="module" src="/js/issue.js"></script>
+  <script src="/js/theme.js" defer></script>
+</body>
+</html>

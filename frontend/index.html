@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CertiChain: check a certificate</title>
+  <meta name="description" content="Drop a degree or certificate PDF to check it against the registry universities write to when they issue it.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27none%27 stroke=%27%231d6b50%27 stroke-width=%273%27/%3E%3Cpath d=%27M10 17l4 4 8-9%27 fill=%27none%27 stroke=%27%231d6b50%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/upgrade.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="mark" href="/">CertiChain</a>
+    <nav aria-label="Main">
+      <a href="/" aria-current="page">Check a certificate</a>
+      <a href="/issue.html">University sign in</a>
+      <a href="/portal.html?role=university">Dashboard</a>
+      <a href="/portal.html?role=student">Student</a>
+      <a href="/portal.html?role=admin">Admin</a>
+      <a href="/portal.html?role=explorer">Explorer</a>
+    </nav>
+  </header>
+
+  <main class="desk">
+    <section class="intro">
+      <h1>Is this certificate real?</h1>
+      <p class="lede">Drop the PDF you were sent. We compare its fingerprint with the registry universities write to when they issue a certificate. No account needed.</p>
+    </section>
+
+    <div class="workspace">
+      <div>
+        <div id="stage" class="tray-wrap" aria-live="polite">
+          <label class="tray" id="tray" for="file" tabindex="0" role="button" aria-describedby="tray-hint">
+            <span class="tray-title">Drop a PDF here</span>
+            <span class="tray-hint" id="tray-hint">or <u>choose a file</u> from your device. PDF only, up to 10 MB.</span>
+            <input id="file" class="sr" type="file" accept="application/pdf,.pdf" tabindex="-1">
+          </label>
+        </div>
+        <p class="privacy-note">The file is fingerprinted in your browser first. The server fingerprints it once more to confirm, then discards it. Nothing you drop here is stored.</p>
+      </div>
+
+      <aside class="log" aria-label="Progress">
+        <h2>What happens to your file</h2>
+        <ol class="steps" id="steps">
+          <li data-state="idle"><span class="dot" aria-hidden="true"></span><div><b>Read the file</b><span class="desc">Your browser opens it and checks that it really is a PDF.</span></div></li>
+          <li data-state="idle"><span class="dot" aria-hidden="true"></span><div><b>Take its fingerprint</b><span class="desc">A SHA-256 code of 64 characters. Edit one pixel and the whole code changes.</span><span class="fp" id="fp"></span></div></li>
+          <li data-state="idle"><span class="dot" aria-hidden="true"></span><div><b>Look it up on the registry</b><span class="desc">The blockchain is asked whether a university recorded this exact code.</span></div></li>
+          <li data-state="idle"><span class="dot" aria-hidden="true"></span><div><b>Show the result</b><span class="desc">Authentic, revoked, or not in the registry.</span></div></li>
+        </ol>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="foot" id="foot"><span>Connecting to the registry…</span></footer>
+  <script type="module" src="/js/verify.js"></script>
+  <script src="/js/theme.js" defer></script>
+</body>
+</html>
